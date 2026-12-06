@@ -1,0 +1,42 @@
+name: Create KantinKita labels
+
+on:
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  create-labels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create repository labels
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const labels = [
+              { name: "kk-fitur", color: "1D76DB", description: "Permintaan atau pengembangan fitur KantinKita" },
+              { name: "kk-bug", color: "D73A4A", description: "Laporan kesalahan atau masalah pada KantinKita" },
+              { name: "kk-dokumentasi", color: "0075CA", description: "Pekerjaan terkait dokumentasi proyek" },
+              { name: "kk-prioritas-tinggi", color: "B60205", description: "Prioritas pengerjaan tinggi" },
+              { name: "kk-prioritas-sedang", color: "FBCA04", description: "Prioritas pengerjaan sedang" },
+              { name: "kk-status-backlog", color: "EDEDED", description: "Pekerjaan yang belum mulai dikerjakan" },
+              { name: "kk-status-dikerjakan", color: "0E8A16", description: "Pekerjaan yang sedang dikerjakan" }
+            ];
+
+            for (const label of labels) {
+              try {
+                await github.rest.issues.createLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  ...label
+                });
+                core.info(`Created label: ${label.name}`);
+              } catch (error) {
+                if (error.status === 422) {
+                  core.info(`Label already exists: ${label.name}`);
+                } else {
+                  throw error;
+                }
+              }
+            }
